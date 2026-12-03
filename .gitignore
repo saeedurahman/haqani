@@ -49,3 +49,6 @@ app.*.map.json
 
 # Google OAuth config (never commit)
 lib/core/config/google_config.dart
+
+# Real student lists from the school (not for git)
+client_data/

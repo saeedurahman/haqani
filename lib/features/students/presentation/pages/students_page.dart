@@ -14,6 +14,7 @@ import '../widgets/student_row.dart';
 import '../widgets/students_filter_bar.dart';
 import 'student_detail_page.dart';
 import 'student_form_page.dart';
+import 'student_import_page.dart';
 
 class StudentsPage extends StatelessWidget {
   const StudentsPage({super.key});
@@ -44,10 +45,22 @@ class _StudentsView extends StatelessWidget {
                 PageHeader(
                   title: 'Students',
                   subtitle: 'Find, add and manage students',
-                  trailing: AppButton(
-                    label: 'Add Student',
-                    icon: Icons.person_add_alt_1_rounded,
-                    onPressed: () => _open(context, const StudentFormPage()),
+                  trailing: Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: [
+                      AppButton(
+                        label: 'Import from CSV',
+                        icon: Icons.upload_file_rounded,
+                        style: AppButtonStyle.secondary,
+                        onPressed: () => _open(context, const StudentImportPage()),
+                      ),
+                      AppButton(
+                        label: 'Add Student',
+                        icon: Icons.person_add_alt_1_rounded,
+                        onPressed: () => _open(context, const StudentFormPage()),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -123,11 +136,24 @@ class _Empty extends StatelessWidget {
     return EmptyState(
       icon: Icons.school_rounded,
       title: 'No students yet',
-      message: 'Add your first student to get started.',
-      action: AppButton(
-        label: 'Add Student',
-        icon: Icons.person_add_alt_1_rounded,
-        onPressed: () => _open(context, const StudentFormPage()),
+      message: 'Add your first student, or import a list from a CSV file.',
+      action: Wrap(
+        spacing: 12,
+        runSpacing: 12,
+        alignment: WrapAlignment.center,
+        children: [
+          AppButton(
+            label: 'Add Student',
+            icon: Icons.person_add_alt_1_rounded,
+            onPressed: () => _open(context, const StudentFormPage()),
+          ),
+          AppButton(
+            label: 'Import from CSV',
+            icon: Icons.upload_file_rounded,
+            style: AppButtonStyle.secondary,
+            onPressed: () => _open(context, const StudentImportPage()),
+          ),
+        ],
       ),
     );
   }

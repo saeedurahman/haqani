@@ -159,7 +159,18 @@ None.
   - **Checked visually:** I rendered sample PDFs of all four documents to PNG (pdftoppm) and looked at them: letters joined, in the right order ("زاہد خان", "عائشہ خان", "روضۃ الاطفال"), mixed English/Urdu lines correct, layouts intact.
   - Tests: helper (script detection, direction, picture has ink and right size, one picture per string, wrapping, one build vs two builds), each PDF builder with Urdu (pictures embedded; English-only has none), long report speed. `flutter analyze`: no issues.
 
+- 2026-12-03 | Import Students from CSV (Students module):
+  - Students page has a new **Import from CSV** button (also on the empty list). It opens an Import Students page.
+  - CSV columns: Class, Section, Admission No, Student Name, Father Name, Gender, Phone. Only Student Name and Class are required; columns can be in any order and other common titles work ("Father's Name", "Ad No", ...). Reads UTF-8 with or without BOM (Urdu names), old Excel (Latin-1) files, and `;` or tab separated files. "Get Sample File" saves an empty file with the column titles.
+  - After loading, every student is an editable row (class, section, admission no, name, father name, Boy/Girl, phone) so spelling can be fixed before saving. Remove Row, Add Row, search, "Only rows with problems" switch.
+  - Checks before saving: missing name or class, admission no already in the app or repeated in the list, same name + father name already in the app or twice in one class, phone format. Problem rows are red with the reason; Save is blocked until they are fixed.
+  - Save runs in one database transaction: makes missing classes and sections (matched ignoring letter case and spaces), gives empty admission numbers the next free numbers, saves students as active. If anything fails, nothing is saved. Leaving the page with an unsaved list asks first.
+  - New files: `students/domain/student_import.dart`, `student_csv.dart`, `import_check.dart`, `student_import_repository.dart`; `students/data/student_import_repository_impl.dart`; `StudentImportCubit`/state; `student_import_page.dart`; widgets `import_row_tile.dart`, `import_panels.dart`, `import_toolbar.dart`. `ClassesDao.insertClass/insertSection` now return the new id; `StudentsDao.allNamesWithFather()`.
+  - The school's 9 register photos (Play A/B/C, Nursery A/B, Prep A/C, One A/B, 241 students) were typed into `client_data/students_from_registers.csv` (git-ignored, real data). Run through the import check: only problem is admission no 817 used for two children in Play B (Muneeba and Huzaifa), as written in the register.
+  - 19 new tests (parser, checks, repository with in-memory drift, cubit, page). Total 465, all pass. `flutter analyze`: no issues.
+
 ## Known Issues
+- Import Students: Gender in `client_data/students_from_registers.csv` was guessed from the names; some names were hard to read in the photos (for example Arham, Asawaira, Iryaz, Saraf U., Naigmat, Durood u Zaman, Mubarik Z.). The school should check the list on the import screen before saving.
 - PDFs: Urdu parts are pictures (sharp when printed), so they cannot be copied or searched inside the PDF. English text is real text.
 - Classes page: reorder is hidden while a search is active. Teachers list stays empty until the Staff module adds staff.
 - Students: Admissions (module 4) will add the automatic admission number flow and certificate; the form here only suggests the next number.
@@ -338,7 +349,8 @@ None.
 4. Print a long report (many Urdu names): it should still open in a few seconds. Text in the PDF is now a picture for Urdu parts, so Urdu cannot be selected or searched in the PDF (English can).
 
 ### Windows exe name
-1. Build with `flutter build windows`: the output is `build\windowsdunner\Release\IqraRozatulAtfal.exe` (was haqani.exe). Right-click the exe > Properties > Details: name and description read "Iqra Rozatul Atfal".
+1. Build with `flutter build windows`: the output is `build\windowsd
+unner\Release\IqraRozatulAtfal.exe` (was haqani.exe). Right-click the exe > Properties > Details: name and description read "Iqra Rozatul Atfal".
 2. Open the app: the window title is unchanged and your existing students, fees and backups are all still there (data folder was not changed).
 3. Update any old desktop shortcut or installer that points to haqani.exe.
 
@@ -349,6 +361,16 @@ None.
 4. The sidebar logo and the Settings logo work as before.
 
 (Source: `assets/icon/app_icon.png`. `flutter_launcher_icons` (dev only, Windows only) made the first `app_icon.ico`; it writes one 256 size only, so the .ico was rebuilt with 16, 24, 32, 48, 64, 128 and 256 from the same PNG. Running `dart run flutter_launcher_icons` again overwrites it with the single size.)
+
+### Import Students (CSV)
+1. Students > Import from CSV > Get Sample File: save it and open it in Excel; the column titles are there.
+2. Choose CSV File: pick `client_data/students_from_registers.csv`. 241 rows show; two red rows say admission no 817 is used twice. Change one of them (or clear it for an automatic number): the red goes away.
+3. Change a spelling, switch a Boy/Girl, Remove Row, Add Row, search a name, and "Only rows with problems": all work and the numbers at the top update.
+4. Press Back with the list not saved: it asks "Leave without saving?".
+5. Save 241 Students: success screen; Students list shows them; Classes page shows Play, Nursery, Prep, One with their sections.
+6. Import the same file again: every row is red ("already in the app"), nothing is saved.
+7. Make a CSV in Excel with Urdu names, "Save As > CSV UTF-8": names show correctly. Try a file saved as plain "CSV (Comma delimited)" with English names: it loads.
+8. Open the CSV in Excel and keep it open while importing: a clear message, no crash.
 
 ## Notes / Decisions
 - Database: drift (SQLite), single local file.

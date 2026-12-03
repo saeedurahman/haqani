@@ -124,6 +124,15 @@ class StudentsDao extends DatabaseAccessor<AppDatabase> with _$StudentsDaoMixin 
     return [for (final r in await query.get()) r.read(students.admissionNo)!];
   }
 
+  /// Name and father name of every student (active and left).
+  Future<List<(String, String)>> allNamesWithFather() async {
+    final query = selectOnly(students)..addColumns([students.name, students.fatherName]);
+    return [
+      for (final r in await query.get())
+        (r.read(students.name)!, r.read(students.fatherName)!),
+    ];
+  }
+
   Future<int> insertStudent(StudentsCompanion data) => into(students).insert(data);
 
   Future<void> updateStudent(int id, StudentsCompanion data) {

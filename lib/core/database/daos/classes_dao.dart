@@ -149,7 +149,7 @@ class ClassesDao extends DatabaseAccessor<AppDatabase> with _$ClassesDaoMixin {
     return ((await query.getSingle()).read(maxOrder) ?? -1) + 1;
   }
 
-  Future<void> insertClass(String name, int sortOrder) {
+  Future<int> insertClass(String name, int sortOrder) {
     return into(schoolClasses).insert(
       SchoolClassesCompanion.insert(name: name, sortOrder: Value(sortOrder)),
     );
@@ -175,7 +175,7 @@ class ClassesDao extends DatabaseAccessor<AppDatabase> with _$ClassesDaoMixin {
     });
   }
 
-  Future<void> insertSection(int classId, String name, int? teacherId) {
+  Future<int> insertSection(int classId, String name, int? teacherId) {
     return into(sections).insert(
       SectionsCompanion.insert(
         classId: classId,
